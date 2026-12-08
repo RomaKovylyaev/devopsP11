@@ -1,0 +1,45 @@
+name: LINT-TEST-BUILD-CHECK
+
+on:
+  push:
+    branches: [ dev ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run pylint
+        run: pylint server/application.py
+
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run pytest
+        run: PYTHONPATH=server pytest --junitxml=junit/test-results.xml
+
+  build-test:
+    needs: [lint, unit-tests]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and check container
+        run: |
+          docker build -t devops-psu:test -f ./server/dockerfile ./server
+          docker run -d --name test-app -p 8000:8000 devops-psu:test
+          sleep 3
+          curl -f http://127.0.0.1:8000
+          docker rm -f test-app
