@@ -4,6 +4,7 @@ RUN useradd -m runner
 RUN mkdir -p /usr/local/http-server && chown runner:runner /usr/local/http-server
 
 COPY ./application.py /usr/local/http-server/application.py
+ADD ./index.html /usr/local/http-server/index.html
 
 USER runner
 WORKDIR /usr/local/http-server
