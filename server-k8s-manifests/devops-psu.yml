@@ -5,7 +5,7 @@ metadata:
   namespace: devops-psu
   labels:
     app: devops-psu
-    release-date: RELEASE-DATE
+    release-date: s1796732793
 spec:
   replicas: 1
   selector:
@@ -15,7 +15,7 @@ spec:
     metadata:
       labels:
         app: devops-psu
-        release-date: RELEASE-DATE
+        release-date: s1796732793
     spec:
       containers:
         - name: devops-psu
