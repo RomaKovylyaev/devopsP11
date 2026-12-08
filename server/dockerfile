@@ -1,0 +1,12 @@
+FROM python:3.11-slim
+
+RUN useradd -m runner
+RUN mkdir -p /usr/local/http-server && chown runner:runner /usr/local/http-server
+
+COPY ./application.py /usr/local/http-server/application.py
+
+USER runner
+WORKDIR /usr/local/http-server
+
+EXPOSE 8000
+CMD ["python3", "-u", "/usr/local/http-server/application.py"]

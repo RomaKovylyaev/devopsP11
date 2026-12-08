@@ -1,0 +1,16 @@
+name: devops-course-pipeline
+
+on:
+  push:
+    branches: [ dev ]
+
+jobs:
+  runner-info:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Print info
+        run: |
+          echo "Running test pipeline"
+          uptime
+          pwd
+          whoami
