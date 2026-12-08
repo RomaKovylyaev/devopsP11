@@ -1,0 +1,51 @@
+name: Publish Docker image
+
+on:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  push_to_registry:
+    name: Push Docker image to GHCR
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v4
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./server
+          file: ./server/dockerfile
+          push: true
+          tags: ghcr.io/romakovylyaev/devops-psu:latest
+
+  touch-k8s-manifest:
+    name: Update k8s manifest and push release branch
+    needs: [push_to_registry]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Update release-date and push to release branch
+        run: |
+          sed -i "s/release-date: .*$/release-date: s$(date +%s)/g" ./server-k8s-manifests/devops-psu.yml
+          git config user.name "Release Runner"
+          git config user.email "release-runner@users.noreply.github.com"
+          git add ./server-k8s-manifests/devops-psu.yml
+          git commit -m "Update release date"
+          git push --force origin HEAD:release
